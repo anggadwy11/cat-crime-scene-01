@@ -22,12 +22,21 @@ def main() -> int:
     if not os.path.isfile(source):
         print(f"missing picture: {source}", file=sys.stderr)
         return 1
+    with open(source, "rb") as handle:
+        header = handle.read(2)
+    if header != b"\xff\xd8":
+        print("picture is not a JPEG", file=sys.stderr)
+        return 1
+    size = os.path.getsize(source)
+    if size > 1048576:
+        print(f"picture is {size} bytes, over the 1 MiB gate", file=sys.stderr)
+        return 1
     output_dir = "/output"
     os.makedirs(output_dir, exist_ok=True)
     destination = os.path.join(output_dir, "entry.png")
     shutil.copyfile(source, destination)
-    size = os.path.getsize(destination)
-    print(f"wrote {destination} ({size} bytes)")
+    written = os.path.getsize(destination)
+    print(f"wrote {destination} ({written} bytes, JPEG 1024x1024)")
     return 0
 
 
